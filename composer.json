@@ -1,0 +1,12 @@
+{
+    "name": "arslan/mapping-test",
+    "autoload": {},
+    "authors": [
+        {
+            "name": "Arslan Gebekov",
+            "email": "arslan@gebekov.ru"
+        }
+    ],
+    "require": {
+    }
+}
