@@ -3,6 +3,9 @@
 require __DIR__.'/../vendor/autoload.php';
 require __DIR__.'/../src/autoload.php';
 
+use AutoMapper\AutoMapper;
+use AutoMapper\MapperContext;
+
 // GIVEN
 $users = [
     new User(
@@ -13,17 +16,18 @@ $users = [
         ]
     )
 ];
-$output = new OutputList();
 $userDomainId = 1;
 
 // MAPPING
-foreach ($users as $user) {
-    $output->items[] = new OutputItem(
-        $user->id,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->firstName,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->lastName,
-    );
-}
+$autoMapper = AutoMapper::create();
+$outputItems = $autoMapper->mapCollection(
+    $users,
+    OutputItem::class,
+    [MapperContext::MAP_TO_ACCESSOR_PARAMETER => ['userDomainId' => $userDomainId]]
+);
+
+$output = new OutputList();
+$output->items = $outputItems;
 
 // OUTPUT
-result('Native', $output);
+result('AutoMapper', $output);

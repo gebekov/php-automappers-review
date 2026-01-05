@@ -8,5 +8,6 @@
         }
     ],
     "require": {
+        "jolicode/automapper": "^9.5"
     }
 }

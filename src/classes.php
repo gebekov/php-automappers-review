@@ -25,6 +25,9 @@ class ProfileInformation
     }
 }
 
+use AutoMapper\Attribute\MapTo;
+use AutoMapper\Attribute\MapToContext;
+
 class User
 {
     /**
@@ -32,6 +35,7 @@ class User
      * @param list<UserDomainAccount> $userDomainAccounts
      */
     public function __construct(
+        #[MapTo(OutputItem::class, property: 'userId')]
         public int $id,
         public array $userDomainAccounts = [],
     ) {
@@ -43,6 +47,20 @@ class User
             $this->userDomainAccounts,
             static fn($userDomainAccount): bool => $userDomainAccount->userDomainId === $userDomainId
         );
+    }
+
+    #[MapTo(OutputItem::class)]
+    public function getFirstName(
+        #[MapToContext('userDomainId')] int $userDomainId
+    ): string {
+        return $this->getUserDomainAccount($userDomainId)?->lastProfileInformation->firstName ?? '';
+    }
+
+    #[MapTo(OutputItem::class)]
+    public function getLastName(
+        #[MapToContext('userDomainId')] int $userDomainId
+    ): string {
+        return $this->getUserDomainAccount($userDomainId)?->lastProfileInformation->lastName ?? '';
     }
 }
 
