@@ -1,5 +1,7 @@
 <?php
 
+use Symfony\Component\ObjectMapper\ObjectMapper;
+
 require __DIR__.'/../vendor/autoload.php';
 require __DIR__.'/../src/autoload.php';
 
@@ -17,12 +19,12 @@ $output = new OutputList();
 $userDomainId = 1;
 
 // MAPPING
+$objectMapper = new ObjectMapper();
+
 foreach ($users as $user) {
-    $output->items[] = new OutputItem(
-        $user->id,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->firstName,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->lastName,
-    );
+    $outputItem = $objectMapper->map($user, OutputItem::class);
+    $objectMapper->map($user->getUserDomainAccount($userDomainId), $outputItem);
+    $output->items[] = $outputItem;
 }
 
 // OUTPUT

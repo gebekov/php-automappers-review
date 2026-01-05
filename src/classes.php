@@ -1,11 +1,14 @@
 <?php
 
+use Symfony\Component\ObjectMapper\Attribute\Map;
+use Symfony\Component\ObjectMapper\Condition\TargetClass;
+
 class OutputItem
 {
     public function __construct(
         public int $userId,
-        public string $firstName,
-        public string $lastName,
+        public string $firstName = '',
+        public string $lastName = '',
     ) {
     }
 }
@@ -16,6 +19,7 @@ class OutputList
     public array $items = [];
 }
 
+#[Map(target: OutputItem::class)]
 class ProfileInformation
 {
     public function __construct(
@@ -32,6 +36,7 @@ class User
      * @param list<UserDomainAccount> $userDomainAccounts
      */
     public function __construct(
+        #[Map(target: 'userId', if: new TargetClass(OutputItem::class))]
         public int $id,
         public array $userDomainAccounts = [],
     ) {
@@ -50,7 +55,14 @@ class UserDomainAccount
 {
     public function __construct(
         public int $userDomainId,
+        #[Map(if: new TargetClass(OutputItem::class), transform: [self::class, 'mapProfileToOutput'])]
         public ProfileInformation $lastProfileInformation,
     ) {
+    }
+
+    public static function mapProfileToOutput(ProfileInformation $profile, self $source, OutputItem $target): void
+    {
+        $target->firstName = $profile->firstName;
+        $target->lastName = $profile->lastName;
     }
 }
