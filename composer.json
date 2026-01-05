@@ -8,5 +8,6 @@
         }
     ],
     "require": {
+        "mark-gerarts/automapper-plus-bundle": "^1.5"
     }
 }
