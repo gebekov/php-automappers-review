@@ -1,29 +1,32 @@
 <?php
 
-require __DIR__.'/../vendor/autoload.php';
-require __DIR__.'/../src/autoload.php';
+use Symfony\Component\ObjectMapper\ObjectMapper;
+
+require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . '/../src/autoload.php';
 
 // GIVEN
-$users = [
-    new User(
-        1,
-        [
-            new UserDomainAccount(1, new ProfileInformation('John', 'Doe')),
-            new UserDomainAccount(2, new ProfileInformation('Joe', 'Shmoe')),
-        ]
-    )
-];
-$output = new OutputList();
+$user = new User(1);
+$user->userDomainAccounts[] = new UserDomainAccount(1, $user, new ProfileInformation('John', 'Doe'));
+$user->userDomainAccounts[] = new UserDomainAccount(2, $user, new ProfileInformation('Joe', 'Shmoe'));
+
+$users = [$user];
 $userDomainId = 1;
 
+$output = new OutputList();
+
+// prepare data for mapping: this is not mapper job
+$items = array_map(
+    fn(User $user) => array_filter(
+        $user->userDomainAccounts,
+        fn(UserDomainAccount $uda) => $uda->userDomainId === $userDomainId
+    )[0],
+    $users
+);
+
 // MAPPING
-foreach ($users as $user) {
-    $output->items[] = new OutputItem(
-        $user->id,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->firstName,
-        $user->getUserDomainAccount($userDomainId)->lastProfileInformation->lastName,
-    );
-}
+$mapper = new ObjectMapper();
+$output->items = array_map(fn(UserDomainAccount $uda) => $mapper->map($uda, OutputItem::class), $items);
 
 // OUTPUT
 result('Native', $output);
