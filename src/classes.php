@@ -1,10 +1,16 @@
 <?php
 
+use Symfony\Component\ObjectMapper\Attribute\Map;
+use Symfony\Component\ObjectMapper\TransformCallableInterface;
+
 class OutputItem
 {
     public function __construct(
+        #[Map(source: 'user', transform: new ReadNestedProperty('id'))]
         public int $userId,
+        #[Map(source: 'lastProfileInformation', transform: new ReadNestedProperty('firstName'))]
         public string $firstName,
+        #[Map(source: 'lastProfileInformation', transform: new ReadNestedProperty('lastName'))]
         public string $lastName,
     ) {
     }
@@ -50,7 +56,21 @@ class UserDomainAccount
 {
     public function __construct(
         public int $userDomainId,
+        public User $user,
         public ProfileInformation $lastProfileInformation,
     ) {
+    }
+}
+
+readonly class ReadNestedProperty implements TransformCallableInterface
+{
+    public function __construct(
+        private string $property,
+    ) {}
+
+    public function __invoke(mixed $value, object $source, ?object $target): mixed
+    {
+
+        return $value->{$this->property};
     }
 }

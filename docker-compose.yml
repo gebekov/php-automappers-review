@@ -1,0 +1,12 @@
+services:
+  mapper-review:
+    container_name: mapper-review
+    build:
+      context: .
+      args:
+        - PHP_IDE_CONFIG=serverName=mapper-review
+        - DEV_XDEBUG_AUTOSTART=yes # https://xdebug.org/docs/all_settings#start_with_request
+        - DEV_HOST_IP=172.18.0.1
+    volumes:
+      # The "cached" option has no effect on Linux but improves performance on Mac
+      - ./:/var/www/app:cached
